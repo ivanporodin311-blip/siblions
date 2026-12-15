@@ -1,8 +1,8 @@
-// stores/eventStore.js - ФИНАЛЬНАЯ ИСПРАВЛЕННАЯ ВЕРСИЯ
+// stores/eventStore.js
 
 import { create } from 'zustand';
 
-const API_BASE_URL = 'https://songeng.voold.online/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const useEventStore = create((set, get) => ({
   events: [],
@@ -38,16 +38,16 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  fetchEventById: async (uuid) => {
+  fetchEventById: async (id) => {
     set({ loading: true, error: null });
     
-    if (!uuid || uuid === 'undefined' || uuid === 'NaN') {
+    if (!id || id === 'undefined' || id === 'NaN') {
       set({ error: 'Невалидный идентификатор мероприятия', loading: false });
       return null;
     }
     
     try {
-      const response = await fetch(`${API_BASE_URL}/events/${uuid}`, {
+      const response = await fetch(`${API_BASE_URL}/events/${id}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -92,79 +92,38 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  updateEvent: async (uuid, eventData) => {
+  updateEvent: async (id, eventData) => {
     set({ loading: true, error: null });
     
-    if (!uuid || uuid === 'undefined' || uuid === 'NaN') {
-      console.error('❌ updateEvent: невалидный UUID:', uuid);
+    if (!id || id === 'undefined' || id === 'NaN') {
       set({ error: 'Невалидный идентификатор мероприятия', loading: false });
       return null;
     }
     
     try {
-      const eventId = String(uuid).trim();
+      const eventId = String(id).trim();
       
-      const attempts = [
-        { method: 'PATCH', url: `${API_BASE_URL}/events/${eventId}` },
-        { method: 'PUT', url: `${API_BASE_URL}/events/${eventId}` },
-        { method: 'POST', url: `${API_BASE_URL}/events/update/${eventId}` },
-        { method: 'POST', url: `${API_BASE_URL}/events/edit/${eventId}` },
-        { method: 'POST', url: `${API_BASE_URL}/events/${eventId}`, body: { ...eventData, _method: 'PUT' } },
-        { method: 'POST', url: `${API_BASE_URL}/events/${eventId}`, body: { ...eventData, _method: 'PATCH' } }
-      ];
+      const response = await fetch(`${API_BASE_URL}/events/${eventId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(eventData),
+      });
       
-      let lastError = null;
+      if (!response.ok) throw new Error(`Ошибка: ${response.status}`);
       
-      for (const attempt of attempts) {
-        try {
-          const bodyToSend = attempt.body || eventData;
-          
-          console.log(`📡 Пробуем ${attempt.method} ${attempt.url}`);
-          
-          const response = await fetch(attempt.url, {
-            method: attempt.method,
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(bodyToSend),
-          });
-          
-          console.log(`📥 Статус ${attempt.method} ${attempt.url}:`, response.status);
-          
-          if (response.ok) {
-            const responseText = await response.text();
-            let result;
-            try {
-              result = JSON.parse(responseText);
-            } catch (e) {
-              result = { message: responseText };
-            }
-            
-            const updatedEvent = result.event || result;
-            
-            console.log(`✅ Обновлено через:`, attempt.method, attempt.url);
-            
-            set((state) => ({
-              events: state.events.map(event => 
-                (event.uuid === eventId || event.id === eventId) ? updatedEvent : event
-              ),
-              selectedEvent: updatedEvent,
-              loading: false
-            }));
-            
-            return { success: true, event: updatedEvent };
-          } else {
-            const errorText = await response.text();
-            console.log(`❌ Ошибка ${attempt.method} ${attempt.url}:`, response.status, errorText);
-            lastError = new Error(`Ошибка: ${response.status}`);
-          }
-        } catch (err) {
-          console.log(`❌ Исключение ${attempt.method} ${attempt.url}:`, err.message);
-          lastError = err;
-        }
-      }
+      const result = await response.json();
+      const updatedEvent = result.event || result;
       
-      throw lastError || new Error('Не удалось обновить мероприятие');
+      set((state) => ({
+        events: state.events.map(event => 
+          (event.id === Number(eventId) || String(event.id) === eventId) ? updatedEvent : event
+        ),
+        selectedEvent: updatedEvent,
+        loading: false
+      }));
       
+      return { success: true, event: updatedEvent };
     } catch (error) {
       console.error('❌ Ошибка обновления мероприятия:', error);
       set({ error: error.message, loading: false });
@@ -172,11 +131,11 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  deleteEvent: async (uuid) => {
+  deleteEvent: async (id) => {
     set({ loading: true, error: null });
     
     try {
-      const response = await fetch(`${API_BASE_URL}/events/${uuid}`, {
+      const response = await fetch(`${API_BASE_URL}/events/${id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -185,8 +144,8 @@ const useEventStore = create((set, get) => ({
       if (!response.ok) throw new Error(`Ошибка: ${response.status}`);
       
       set((state) => ({
-        events: state.events.filter(e => e.uuid !== uuid),
-        selectedEvent: state.selectedEvent?.uuid === uuid ? null : state.selectedEvent,
+        events: state.events.filter(e => String(e.id) !== String(id)),
+        selectedEvent: String(state.selectedEvent?.id) === String(id) ? null : state.selectedEvent,
         loading: false
       }));
       
@@ -198,13 +157,13 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  fetchEventParticipants: async (uuid) => {
-    if (!uuid) return { success: false, persons: [] };
+  fetchEventParticipants: async (id) => {
+    if (!id) return { success: false, persons: [] };
     
     set({ participantsLoading: true, error: null });
     
     try {
-      const response = await fetch(`${API_BASE_URL}/events/${uuid}/persons`, {
+      const response = await fetch(`${API_BASE_URL}/events/${id}/persons`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -239,7 +198,7 @@ const useEventStore = create((set, get) => ({
         persons = data.persons;
       }
       
-      console.log(`✅ Загружены участники для ${uuid}:`, { count: persons.length });
+      console.log(`✅ Загружены участники для ${id}:`, { count: persons.length });
       
       set({ eventParticipants: persons, participantsLoading: false });
       return { success: true, persons, count: persons.length };
@@ -251,11 +210,11 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  awardPointsToParticipants: async (uuid, userIds) => {
+  awardPointsToParticipants: async (id, userIds) => {
     set({ loading: true, error: null });
     
     try {
-      const response = await fetch(`${API_BASE_URL}/events/${uuid}/persons`, {
+      const response = await fetch(`${API_BASE_URL}/events/${id}/persons`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -274,11 +233,11 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  registerForEvent: async (uuid, registrationType) => {
+  registerForEvent: async (id, registrationType) => {
     set({ loading: true, error: null });
     
     try {
-      const response = await fetch(`${API_BASE_URL}/events/${uuid}/register`, {
+      const response = await fetch(`${API_BASE_URL}/events/${id}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -300,12 +259,12 @@ const useEventStore = create((set, get) => ({
     }
   },
   
-  unregisterFromEvent: async (uuid) => {
+  unregisterFromEvent: async (id) => {
     set({ loading: true, error: null });
     
     try {
-      const cleanUuid = String(uuid).trim();
-      const url = `${API_BASE_URL}/events/${cleanUuid}/unregister`;
+      const cleanId = String(id).trim();
+      const url = `${API_BASE_URL}/events/${cleanId}/unregister`;
       
       console.log('📡 DELETE запрос на отмену регистрации:', url);
       

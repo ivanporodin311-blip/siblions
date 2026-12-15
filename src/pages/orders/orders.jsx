@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import CustomSelect from "../events/modalAddWindow/CustomSelect";
 import "./orders.css";
 
-const API_BASE_URL = "https://songeng.voold.online/api";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Ожидает" },
@@ -33,12 +33,12 @@ const OrdersPage = () => {
   const [toastMessage, setToastMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [savingUuid, setSavingUuid] = useState(null);
+  const [savingId, setSavingId] = useState(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/shop/orders`, {
+        const response = await fetch(`${API_BASE_URL}/orders`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -52,23 +52,38 @@ const OrdersPage = () => {
         }
 
         const data = await response.json();
-        data.sort((a, b) => a.id - b.id);
-        const formattedOrders = data.map((order) => ({
-          id: order.id,
-          uuid: order.uuid,
-          customer:
-            `${order.user?.lastName || ""} ${order.user?.firstName || ""}`.trim() ||
-            order.user?.username ||
-            "Неизвестно",
-          group: order.user?.username || "—",
-          products: [`${order.product?.name || "Товар"} (x${order.quantity || 1})`],
-          status: order.status,
-        }));
+        const list = Array.isArray(data) ? data : (data.orders || data.data || []);
 
+        const formattedOrders = list.map((order) => {
+          const items = order.items || order.orderItems || [];
+
+          const products = items.length
+            ? items.map((item) => {
+                const name = item.shopItem?.name || item.product?.name || item.name || "Товар";
+                const qty = item.quantity || 1;
+                return `${name} (x${qty})`;
+              })
+            : order.product
+              ? [`${order.product.name || "Товар"} (x${order.quantity || 1})`]
+              : [];
+
+          return {
+            id: order.id,
+            customer:
+              `${order.user?.lastName || ""} ${order.user?.firstName || ""}`.trim() ||
+              order.user?.username ||
+              "Неизвестно",
+            group: order.user?.group || order.user?.username || "—",
+            products,
+            status: order.status,
+          };
+        });
+
+        formattedOrders.sort((a, b) => a.id - b.id);
         setOrders(formattedOrders);
 
-        const initialEdited = data.reduce((acc, o) => {
-          acc[o.uuid] = o.status;
+        const initialEdited = list.reduce((acc, o) => {
+          acc[o.id] = o.status;
           return acc;
         }, {});
         setEditedOrders(initialEdited);
@@ -83,34 +98,35 @@ const OrdersPage = () => {
     fetchOrders();
   }, []);
 
-  // Обработчик изменения статуса через CustomSelect
-  // CustomSelect возвращает event.target.value = label (строка),
-  // а нам нужно сохранить value (ключ API)
-  const handleStatusChange = (uuid, e) => {
+  const handleStatusChange = (id, e) => {
     const newLabel = e.target.value;
     const newValue = labelToValue(newLabel);
     setEditedOrders((prev) => ({
       ...prev,
-      [uuid]: newValue,
+      [id]: newValue,
     }));
   };
 
-  // Сохранение статуса одного заказа
-  const handleSaveOrder = async (uuid) => {
-    setSavingUuid(uuid);
+  const handleSaveOrder = async (id) => {
+    setSavingId(id);
     try {
-      const res = await fetch(`${API_BASE_URL}/shop/orders/${uuid}/status`, {
+      const res = await fetch(`${API_BASE_URL}/orders/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ status: editedOrders[uuid] }),
+        body: JSON.stringify({ status: editedOrders[id] }),
       });
 
       if (!res.ok) {
         let errorMsg = `Статус ${res.status}`;
         try {
           const errData = await res.json();
-          errorMsg = errData.message || errData.error || JSON.stringify(errData);
+          errorMsg =
+            (Array.isArray(errData.message)
+              ? errData.message.join(", ")
+              : errData.message) ||
+            errData.error ||
+            JSON.stringify(errData);
         } catch {
           try {
             errorMsg = await res.text();
@@ -121,7 +137,7 @@ const OrdersPage = () => {
 
       setOrders((prev) =>
         prev.map((o) =>
-          o.uuid === uuid ? { ...o, status: editedOrders[uuid] } : o
+          o.id === id ? { ...o, status: editedOrders[id] } : o
         )
       );
 
@@ -132,12 +148,12 @@ const OrdersPage = () => {
       console.error("Ошибка сохранения:", err);
       alert("Ошибка при сохранении: " + err.message);
     } finally {
-      setSavingUuid(null);
+      setSavingId(null);
     }
   };
 
-  const isOrderChanged = (uuid, currentStatus) => {
-    return editedOrders[uuid] !== currentStatus;
+  const isOrderChanged = (id, currentStatus) => {
+    return editedOrders[id] !== currentStatus;
   };
 
   if (isLoading) {
@@ -162,9 +178,7 @@ const OrdersPage = () => {
 
   return (
     <section className="ordersPage">
-      {showToast && (
-        <div className="ordersToast">{toastMessage}</div>
-      )}
+      {showToast && <div className="ordersToast">{toastMessage}</div>}
       <h1 className="ordersPageTitle">Заказы</h1>
 
       <div className="ordersContentContainer">
@@ -182,27 +196,31 @@ const OrdersPage = () => {
             </thead>
             <tbody>
               {orders.map((order) => {
-                const changed = isOrderChanged(order.uuid, order.status);
-                const isSaving = savingUuid === order.uuid;
+                const changed = isOrderChanged(order.id, order.status);
+                const isSaving = savingId === order.id;
 
                 return (
-                  <tr key={order.uuid}>
+                  <tr key={order.id}>
                     <td className="orderNumber">{order.id}</td>
                     <td className="orderCustomer">{order.customer}</td>
                     <td className="orderGroup">{order.group}</td>
                     <td className="orderProducts">
-                      {order.products.map((product, index) => (
-                        <div key={index} className="productItem">
-                          {product}
-                        </div>
-                      ))}
+                      {order.products.length === 0 ? (
+                        <div className="productItem">—</div>
+                      ) : (
+                        order.products.map((product, index) => (
+                          <div key={index} className="productItem">
+                            {product}
+                          </div>
+                        ))
+                      )}
                     </td>
                     <td className="orderStatus">
                       <div className="ordersCustomSelectWrapper">
                         <CustomSelect
-                          name={`status-${order.uuid}`}
-                          value={valueToLabel(editedOrders[order.uuid] || order.status)}
-                          onChange={(e) => handleStatusChange(order.uuid, e)}
+                          name={`status-${order.id}`}
+                          value={valueToLabel(editedOrders[order.id] || order.status)}
+                          onChange={(e) => handleStatusChange(order.id, e)}
                           options={STATUS_LABELS}
                           placeholder="Выберите статус..."
                         />
@@ -212,7 +230,7 @@ const OrdersPage = () => {
                       {changed && (
                         <button
                           className="saveRowButton"
-                          onClick={() => handleSaveOrder(order.uuid)}
+                          onClick={() => handleSaveOrder(order.id)}
                           disabled={isSaving}
                         >
                           {isSaving ? "..." : "Сохранить"}

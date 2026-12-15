@@ -52,13 +52,14 @@
   margin: 0 auto;
   background: #ffffff;
   border-radius: 25px;
-  overflow: hidden;
+  /* overflow: hidden убран — иначе обрезается выпадающий список статусов */
   box-shadow: 0px 0px 6px 2px rgba(0, 52, 102, 0.42);
 }
 
 .ordersMainContent {
   padding: 0;
-  overflow-x: auto;
+  /* overflow-x: auto убран на десктопе — иначе дропдаун обрезается по вертикали */
+  overflow: visible;
 }
 
 /* Таблица */
@@ -301,11 +302,10 @@
   }
 }
 
-
-
 /* ====== Компактный CustomSelect для таблицы заказов ====== */
 .ordersCustomSelectWrapper {
   width: 100%;
+  position: relative;
 }
 
 .ordersCustomSelectWrapper .customSelect {
@@ -358,5 +358,5 @@
 /* Поднимаем открытый селект поверх других строк таблицы */
 .ordersCustomSelectWrapper .customSelect--open {
   position: relative;
-  z-index: 100;
+  z-index: 1000;
 }

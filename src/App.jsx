@@ -83,25 +83,35 @@ function AppLayout({ children, isUserLoggedIn, requiresAuth }) {
 
 function App() {
   const { authSlice, authSliceMethods } = useAppStore();
+  const initRef = useRef(false);
 
   useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
+
     const initAuth = async () => {
       const savedCode = sessionStorage.getItem('temp_oauth_code');
       const savedState = sessionStorage.getItem('temp_oauth_state');
-      
+
+      // ✅ Удаляем code/state/PKCE сразу после чтения — до отправки запроса,
+      // чтобы второй вызов StrictMode не нашёл их и не отправил повторный POST /auth/login
       if (savedCode) {
+        sessionStorage.removeItem('temp_oauth_code');
+        sessionStorage.removeItem('temp_oauth_state');
+        
+
         const query = `?code=${savedCode}&state=${savedState}`;
         try {
           await authSliceMethods.checkAuthentication(query);
-        } finally {
-          sessionStorage.removeItem('temp_oauth_code');
-          sessionStorage.removeItem('temp_oauth_state');
+        } catch (e) {
+          console.error('Ошибка OAuth-авторизации:', e);
         }
-        return; 
+        return;
       }
+
       await authSliceMethods.checkAuthentication();
     };
-    
+
     initAuth();
   }, [authSliceMethods]);
 

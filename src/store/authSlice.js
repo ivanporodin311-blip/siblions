@@ -78,11 +78,19 @@ export const useAuthSlice = (set, get) => ({
      * Обновление сессии через refresh-эндпоинт
      */
     refreshLogin: async () => {
-      const { startAuthLoading, endAuthLoading } = get().authSliceMethods;
+      const { startAuthLoading, endAuthLoading, setAuthenticated } = get().authSliceMethods;
       startAuthLoading();
       try {
-        const success = await fetchAuthRefresh();
-        return success;
+        const data = await fetchAuthRefresh();
+
+        // Бэкенд возвращает { user: { id, email, role } }.
+        // Если user есть — ставим авторизованное состояние, чтобы isAuthenticated стал true.
+        if (data && data.user) {
+          await setAuthenticated(data.user);
+          return true;
+        }
+
+        return false;
       } catch (error) {
         console.warn('⚠️ Refresh failed:', error);
         return false;
