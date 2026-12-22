@@ -1,0 +1,12 @@
+[Unit]
+Description=Fetch verified Siblions release
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=user
+WorkingDirectory=/opt/tpu-release
+ExecStart=/usr/bin/python3 -B /opt/tpu-release/poll.py
+TimeoutStartSec=25min
+UMask=0077

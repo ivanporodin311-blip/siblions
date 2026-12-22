@@ -19,6 +19,95 @@
   line-height: 1.2;
 }
 
+/* Заголовок и кнопка в одной строке */
+.accountTitleSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.accountTitleSection .personalAccountTitle {
+  margin-bottom: 0;
+}
+
+/* Кнопка входа */
+.accountLoginBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #003466;
+  background: #ffffff;
+  border: 2px solid #003466;
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.accountLoginBtn:hover {
+  background: #003466;
+  color: #ffffff;
+}
+
+.accountLoginBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Кнопка выхода */
+.accountLogoutBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #b71c1c;
+  background: #ffebee;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.accountLogoutBtn:hover {
+  background: #b71c1c;
+  color: #fff;
+  border-color: #8b0000;
+}
+
+.accountLogoutBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Сообщение для гостя */
+.accountGuestMessage {
+  text-align: center;
+  padding: 60px 400px;
+  background: #f5f9ff;
+  border-radius: 25px;
+  margin-top: 20px;
+}
+
+.accountGuestMessage p {
+  font-family: "Kontora", sans-serif;
+  font-size: 18px;
+  color: #666;
+  margin: 0;
+}
+
+/* Ошибка авторизации */
+.authError {
+  margin-top: 20px;
+  padding: 15px;
+  background: #ffebee;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  color: #c62828;
+  font-family: "Kontora", sans-serif;
+  text-align: center;
+}
+
 /* Основное окно с информацией */
 .accountInfoContainer {
   width: 100%;
@@ -36,7 +125,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 40px;
+  margin-bottom: 10px;
   padding-bottom: 30px;
   border-bottom: 2px solid #f1f5f9;
 }
@@ -70,35 +159,47 @@
   text-align: right;
 }
 
-/* Дополнительные секции (можно добавить позже) */
-.accountSections {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
 
-.sectionTitle {
+
+
+/* Email */
+.accountEmail {
   font-family: "Kontora", sans-serif;
-  font-weight: 600;
-  font-size: 24px;
-  color: rgba(0, 52, 102, 1);
-  margin: 0 0 15px 0;
-}
-
-/* Контент секций */
-.sectionContent {
-  background: #f8fafc;
-  border-radius: 12px;
-  padding: 20px;
-  border: 1px solid #e2e8f0;
-}
-
-/* Пример данных (можно заменить реальными) */
-.exampleData {
-  font-family: "Cantora One", sans-serif;
+  font-weight: 400;
   font-size: 18px;
-  color: #333;
-  line-height: 1.6;
+  color: #003466;
+  margin: 0;
+  padding: 10px 0;
+}
+
+/* Группа */
+.accountGroup {
+  font-family: "Kontora", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #003466;
+  margin: 0;
+  padding: 5px 0;
+}
+
+/* Курс */
+.accountCourse {
+  font-family: "Kontora", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #003466;
+  margin: 0;
+  padding: 5px 0;
+}
+
+/* Факультет */
+.accountFaculty {
+  font-family: "Kontora", sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #003466;
+  margin: 0;
+  padding: 5px 0;
 }
 
 /* Кнопки действий (если понадобятся) */
@@ -128,6 +229,177 @@
   color: #ffffff;
 }
 
+/* ─── Блок «Админы» (whitelist AdminEmail) ────────────────────────────── */
+.adminEmailsBlock {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 2px solid #f1f5f9;
+}
+
+.adminNavLinks {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adminNavLink {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #ffffff;
+  background: #003466;
+  border: 1px solid #003466;
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.adminNavLink:hover {
+  background: #002a52;
+  border-color: #002a52;
+}
+
+.adminEmailsTitle {
+  font-family: "Kontora", sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  color: rgba(0, 52, 102, 1);
+  margin: 0 0 8px 0;
+}
+
+.adminEmailsHint {
+  font-family: "Kontora", sans-serif;
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 20px 0;
+  line-height: 1.5;
+}
+
+.adminEmailsAdd {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.adminEmailsInput {
+  flex: 1;
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  color: #003466;
+  background: #ffffff;
+  border: 1px solid #c7d2e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.adminEmailsInput:focus {
+  border-color: #003466;
+}
+
+.adminEmailsInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.adminEmailsAddBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #ffffff;
+  background: #003466;
+  border: 1px solid #003466;
+  border-radius: 8px;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.adminEmailsAddBtn:hover:not(:disabled) {
+  background: #002a52;
+  border-color: #002a52;
+}
+
+.adminEmailsAddBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.adminEmailsError {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #ffebee;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  color: #c62828;
+  font-family: "Kontora", sans-serif;
+  font-size: 14px;
+}
+
+.adminEmailsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adminEmailsEmpty {
+  font-family: "Kontora", sans-serif;
+  font-size: 15px;
+  color: #9ca3af;
+  padding: 8px 0;
+}
+
+.adminEmailsItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f5f9ff;
+  border: 1px solid #e2eaf3;
+  border-radius: 8px;
+}
+
+.adminEmailsItemEmail {
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  color: #003466;
+  word-break: break-all;
+}
+
+.adminEmailsRemoveBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #b71c1c;
+  background: #ffebee;
+  border: 1px solid #c62828;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.adminEmailsRemoveBtn:hover:not(:disabled) {
+  background: #b71c1c;
+  color: #fff;
+  border-color: #8b0000;
+}
+
+.adminEmailsRemoveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Адаптивность */
 @media (max-width: 1300px) {
   .personalAccountPage {
@@ -146,7 +418,12 @@
 
   .personalAccountTitle {
     font-size: 40px;
-    margin-bottom: 30px;
+  }
+
+  .accountTitleSection {
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
   }
 
   .accountInfoContainer {
@@ -176,8 +453,15 @@
     font-size: 24px;
   }
 
-  .sectionTitle {
-    font-size: 20px;
+  .accountDivider {
+    margin: 20px 0;
+  }
+
+  .accountEmail,
+  .accountGroup,
+  .accountCourse,
+  .accountFaculty {
+    font-size: 16px;
   }
 
   .accountActions {
@@ -188,6 +472,24 @@
   .actionButton {
     width: 100%;
     justify-content: center;
+  }
+
+  .adminEmailsAdd {
+    flex-direction: column;
+  }
+
+  .adminEmailsAddBtn {
+    width: 100%;
+  }
+
+  .adminEmailsItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .adminEmailsRemoveBtn {
+    width: 100%;
   }
 }
 
@@ -208,11 +510,14 @@
     padding: 16px;
   }
 
-  .sectionContent {
-    padding: 15px;
+  .accountEmail,
+  .accountGroup,
+  .accountCourse,
+  .accountFaculty {
+    font-size: 14px;
   }
 
-  .exampleData {
-    font-size: 16px;
+  .adminEmailsTitle {
+    font-size: 22px;
   }
 }

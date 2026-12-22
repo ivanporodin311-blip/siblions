@@ -1,0 +1,293 @@
+@import url("/src/assets/fonts/fonts.css");
+@import url("/src/assets/colors/colors.css");
+
+.usersPage {
+  width: 100%;
+  max-width: 1366px;
+  padding: 40px 29px;
+  margin: 0 auto;
+}
+
+.usersTitle {
+  font-family: "Kontora", sans-serif;
+  font-weight: 700;
+  font-size: 55px;
+  color: rgba(0, 52, 102, 1);
+  margin: 0 0 30px 0;
+  line-height: 1.2;
+}
+
+.usersLoading {
+  font-family: "Kontora", sans-serif;
+  font-size: 18px;
+  color: #666;
+  text-align: center;
+  padding: 40px;
+}
+
+.usersError {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #ffebee;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  color: #c62828;
+  font-family: "Kontora", sans-serif;
+  text-align: center;
+}
+
+.usersToolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.usersSearch {
+  flex: 1;
+  min-width: 200px;
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  color: #003466;
+  background: #ffffff;
+  border: 1px solid #c7d2e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.usersSearch:focus {
+  border-color: #003466;
+}
+
+.usersFilter {
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  color: #003466;
+  background: #ffffff;
+  border: 1px solid #c7d2e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  outline: none;
+}
+
+.usersCount {
+  font-family: "Kontora", sans-serif;
+  font-size: 15px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.usersTableWrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0px 0px 6px 2px rgba(0, 52, 102, 0.18);
+}
+
+.usersTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Kontora", sans-serif;
+}
+
+.usersTable thead th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 14px;
+  color: #003466;
+  padding: 16px 14px;
+  border-bottom: 2px solid #e2eaf3;
+  background: #f5f9ff;
+  white-space: nowrap;
+}
+
+.usersTable tbody td {
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #1f2937;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.usersRowAdmin {
+  background: #fffbeb;
+}
+
+.usersRowAdmin:hover {
+  background: #fef3c7;
+}
+
+.usersTable tbody tr:hover {
+  background: #f5f9ff;
+}
+
+.usersCellId {
+  color: #9ca3af;
+  font-size: 13px;
+  width: 40px;
+}
+
+.usersCellName {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.usersCellEmail {
+  color: #003466;
+  font-size: 14px;
+}
+
+.usersCellGroup {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.usersCellPoints {
+  font-weight: 700;
+  color: #003466;
+  text-align: right;
+  width: 80px;
+}
+
+.usersCellActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.usersRoleBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.usersRoleAdmin {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.usersRoleUser {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #0ea5e9;
+}
+
+.usersActionBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  border: 1px solid;
+}
+
+.usersPromoteBtn {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #10b981;
+}
+
+.usersPromoteBtn:hover:not(:disabled) {
+  background: #10b981;
+  color: #fff;
+}
+
+.usersDemoteBtn {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: #f97316;
+}
+
+.usersDemoteBtn:hover:not(:disabled) {
+  background: #f97316;
+  color: #fff;
+}
+
+.usersPointsBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.usersPointsBtn:hover:not(:disabled) {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.usersDeleteBtn {
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #ef4444;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.usersDeleteBtn:hover:not(:disabled) {
+  background: #ef4444;
+  color: #fff;
+}
+
+.usersActionBtn:disabled,
+.usersPointsBtn:disabled,
+.usersDeleteBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .usersPage {
+    padding: 20px 15px;
+  }
+
+  .usersTitle {
+    font-size: 40px;
+  }
+
+  .usersToolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .usersTable thead th,
+  .usersTable tbody td {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+
+  .usersCellActions {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .usersActionBtn,
+  .usersPointsBtn,
+  .usersDeleteBtn {
+    width: 100%;
+    text-align: center;
+  }
+}

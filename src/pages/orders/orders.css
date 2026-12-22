@@ -1,6 +1,35 @@
 @import url("/src/assets/fonts/fonts.css");
 @import url("/src/assets/colors/colors.css");
 
+/* Toast-уведомление (как во вкладке Мероприятия) */
+.ordersToast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: #fff;
+  background: var(--blueColor);
+  padding: 12px 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 52, 102, 0.3);
+  animation: ordersToastFadeIn 0.3s ease-out;
+}
+
+@keyframes ordersToastFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
 .ordersPage {
   width: 100%;
   max-width: 1366px;
@@ -8,40 +37,29 @@
   margin: 0 auto;
 }
 
+.ordersPageTitle {
+  font-family: "Kontora", sans-serif;
+  font-weight: 700;
+  font-size: 55px;
+  color: rgba(0, 52, 102, 1);
+  margin: 0 0 40px 0;
+  line-height: 1.2;
+}
+
 .ordersContentContainer {
   width: 100%;
   max-width: 1308px;
   margin: 0 auto;
+  background: #ffffff;
   border-radius: 25px;
-  overflow: hidden;
+  /* overflow: hidden убран — иначе обрезается выпадающий список статусов */
   box-shadow: 0px 0px 6px 2px rgba(0, 52, 102, 0.42);
 }
 
-.ordersTitleContainer {
-  width: 100%;
-  height: 97px;
-  background: linear-gradient(90deg, #003466 0%, #004d97 100%);
-  display: flex;
-  align-items: center;
-  padding: 25px 20px 17px 20px;
-  box-sizing: border-box;
-  border-radius: 25px 25px 0 0;
-}
-
-.ordersTitle {
-  font-family: "Kontora", sans-serif;
-  font-weight: 700;
-  font-size: 30px;
-  color: #ffffff;
-  margin: 0;
-  width: 100%;
-}
-
 .ordersMainContent {
-  background: #ffffff;
-  border-radius: 0 0 25px 25px;
   padding: 0;
-  overflow-x: auto;
+  /* overflow-x: auto убран на десктопе — иначе дропдаун обрезается по вертикали */
+  overflow: visible;
 }
 
 /* Таблица */
@@ -49,31 +67,26 @@
   width: 100%;
   border-collapse: collapse;
   font-family: "Kontora", sans-serif;
-  min-width: 800px;
+  min-width: 700px;
+  table-layout: fixed;
 }
 
 .ordersTable thead {
   background: #f8fafc;
 }
 
-/* Заголовки таблицы */
-.ordersTable th {
-  padding: 20px 15px;
-  text-align: left;
-  font-weight: 600;
-  font-size: 16px;
-  color: #003466;
-  border-bottom: 1px solid #e2e8f0;
-  white-space: nowrap;
-}
-
-/* Ячейки таблицы */
+.ordersTable th,
 .ordersTable td {
-  padding: 15px;
+  padding: 16px 20px;
   font-size: 15px;
   color: #333333;
   border-bottom: 1px solid #f1f5f9;
-  vertical-align: top;
+}
+
+.ordersTable th {
+  font-weight: 600;
+  font-size: 16px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .ordersTable tbody tr:last-child td {
@@ -84,76 +97,64 @@
   background-color: #f8fafc;
 }
 
-/* Колонка № - исправленная */
-.orderNumber {
-  width: 5%;
-  min-width: 50px;
+.ordersTable td {
+  vertical-align: middle;
 }
 
-.ordersTable th.orderNumber {
-  text-align: center;
-  padding-left: 0;
-  padding-right: 0;
-}
-
+/* Равномерное распределение колонок (пересчитано под новую колонку) */
+.ordersTable th.orderNumber,
 .ordersTable td.orderNumber {
+  width: 6%;
   text-align: center;
-  padding-left: 0;
-  padding-right: 0;
   font-weight: 600;
   color: #003466;
 }
 
-/* Колонка ФИО */
-.orderCustomer {
-  width: 25%;
-  min-width: 200px;
-}
-
 .ordersTable th.orderCustomer,
 .ordersTable td.orderCustomer {
-  padding-left: 15px;
-}
-
-/* Колонка Группа - исправленная */
-.orderGroup {
-  width: 10%;
-  min-width: 80px;
-}
-
-.ordersTable th.orderGroup {
+  width: 24%;
   text-align: center;
-  padding-left: 0;
-  padding-right: 0;
+}
+
+.ordersTable th.orderGroup,
+.ordersTable td.orderGroup {
+  width: 14%;
+  text-align: center;
 }
 
 .ordersTable td.orderGroup {
-  text-align: center;
-  padding-left: 0;
-  padding-right: 0;
   font-weight: 500;
 }
 
-/* Колонка Товары */
-.orderProducts {
-  width: 35%;
-  min-width: 250px;
+.loadingText {
+  font-family: "Kontora", sans-serif;
+  font-size: 18px;
+  color: rgba(0, 52, 102, 1);
+  text-align: center;
+  padding: 40px;
+  background: #f8fafc;
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
 
 .ordersTable th.orderProducts,
 .ordersTable td.orderProducts {
-  padding-left: 15px;
-}
-
-/* Колонка Статус */
-.orderStatus {
-  width: 15%;
-  min-width: 150px;
+  width: 24%;
+  text-align: center;
 }
 
 .ordersTable th.orderStatus,
 .ordersTable td.orderStatus {
-  padding-left: 15px;
+  width: 18%;
+  text-align: center;
+}
+
+/* Новая колонка с кнопкой сохранения */
+.ordersTable th.orderAction,
+.ordersTable td.orderAction {
+  width: 14%;
+  text-align: center;
+  vertical-align: middle;
 }
 
 /* Товары в столбик */
@@ -193,40 +194,54 @@
   box-shadow: 0 0 0 2px rgba(0, 52, 102, 0.1);
 }
 
-/* Кнопки действий */
-.actionButtons {
-  display: flex;
-  gap: 20px;
-  justify-content: flex-end;
-  padding: 20px 30px;
-  background: #ffffff;
-  border-radius: 0 0 25px 25px;
-  border-top: 1px solid #f1f5f9;
+.statusSelect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f1f5f9;
 }
 
-.saveButton {
-  padding: 12px 24px;
+/* Кнопка сохранения для строки заказа */
+.saveRowButton {
+  padding: 8px 16px;
   border-radius: 8px;
   border: 1px solid #003466;
   background: #003466;
   color: #ffffff;
   font-family: "Kontora", sans-serif;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
+  animation: ordersFadeInButton 0.2s ease-out;
 }
 
-.saveButton:hover {
+.saveRowButton:hover:not(:disabled) {
   background: #004d97;
   border-color: #004d97;
+  transform: translateY(-1px);
+}
+
+.saveRowButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes ordersFadeInButton {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .noOrdersContainer {
   padding: 60px 20px;
   text-align: center;
   background: #ffffff;
-  border-radius: 0 0 25px 25px;
 }
 
 .noOrdersMessage {
@@ -269,23 +284,79 @@
   .ordersTable th.orderProducts,
   .ordersTable td.orderProducts,
   .ordersTable th.orderStatus,
-  .ordersTable td.orderStatus {
+  .ordersTable td.orderStatus,
+  .ordersTable th.orderAction,
+  .ordersTable td.orderAction {
     padding-left: 8px;
+    padding-right: 8px;
   }
 
-  .ordersTitle {
-    font-size: 24px;
+  .ordersPageTitle {
+    font-size: 40px;
+    margin-bottom: 30px;
   }
 
-  .actionButtons {
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .saveButton {
-    width: 100%;
-    justify-content: center;
+  .saveRowButton {
+    padding: 6px 12px;
+    font-size: 13px;
   }
 }
 
+/* ====== Компактный CustomSelect для таблицы заказов ====== */
+.ordersCustomSelectWrapper {
+  width: 100%;
+  position: relative;
+}
 
+.ordersCustomSelectWrapper .customSelect {
+  width: 100%;
+}
+
+.ordersCustomSelectWrapper .customSelect__trigger {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+  padding: 0 40px 0 14px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.ordersCustomSelectWrapper .customSelect__trigger:hover {
+  border-color: #94b8d9;
+}
+
+.ordersCustomSelectWrapper .customSelect--open .customSelect__trigger {
+  border-color: var(--blueColor);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ordersCustomSelectWrapper .customSelect__value {
+  font-size: 14px;
+}
+
+.ordersCustomSelectWrapper .customSelect__arrow {
+  width: 14px;
+  height: 14px;
+}
+
+.ordersCustomSelectWrapper .customSelect__dropdown {
+  border-radius: 0 0 8px 8px;
+  border-color: var(--blueColor);
+}
+
+.ordersCustomSelectWrapper .customSelect__list {
+  max-height: 200px;
+  padding: 4px 0;
+}
+
+.ordersCustomSelectWrapper .customSelect__option {
+  font-size: 14px;
+  padding: 10px 14px;
+}
+
+/* Поднимаем открытый селект поверх других строк таблицы */
+.ordersCustomSelectWrapper .customSelect--open {
+  position: relative;
+  z-index: 1000;
+}

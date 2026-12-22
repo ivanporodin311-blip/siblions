@@ -60,6 +60,46 @@
   gap: 8px;
 }
 
+.statisticsDateRange {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.statisticsDateLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Kontora", sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  color: rgba(0, 52, 102, 1);
+}
+
+.statisticsDateInput {
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  padding: 8px 12px;
+  border: 1px solid #d5e2f1;
+  border-radius: 8px;
+  color: rgba(0, 52, 102, 1);
+  transition: border-color 0.2s, background-color 0.2s;
+  cursor: text;
+}
+
+.statisticsDateInput:hover {
+  border-color: var(--blueColor);
+  background-color: rgba(11, 60, 117, 0.04);
+  cursor: text;
+}
+
+.statisticsDateInput:focus {
+  outline: none;
+  border-color: var(--blueColor);
+  box-shadow: 0 0 0 2px rgba(11, 60, 117, 0.1);
+}
+
 .periodTitle {
   font-family: "Kontora", sans-serif;
   font-weight: 400;
@@ -70,11 +110,37 @@
   text-align: right;
 }
 
+.statisticsEmptyText {
+  font-family: "Kontora", sans-serif;
+  font-size: 16px;
+  color: #64748b;
+  margin: 0;
+  padding: 40px;
+  text-align: center;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.loadingText {
+  font-family: "Kontora", sans-serif;
+  font-size: 18px;
+  color: rgba(0, 52, 102, 1);
+  text-align: center;
+  padding: 40px;
+  background: #f8fafc;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.chartWrapper {
+  min-height: 300px;
+}
+
 /* Сетка статистики */
 .statisticsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
   margin-bottom: 40px;
 }
 
@@ -82,7 +148,7 @@
 .statCard {
   background: #f8fafc;
   border-radius: 12px;
-  padding: 25px;
+  padding: 20px;
   border: 1px solid #e2e8f0;
   transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -135,6 +201,10 @@
   margin: 0 0 20px 0;
 }
 
+.chartTitle--centered {
+  text-align: center;
+}
+
 .chartPlaceholder {
   flex: 1;
   display: flex;
@@ -157,19 +227,56 @@
 .statisticsTableContainer {
   overflow-x: auto;
   margin-bottom: 40px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
 }
 
 .statisticsTable {
   width: 100%;
   border-collapse: collapse;
   font-family: "Kontora", sans-serif;
-  min-width: 600px;
+  min-width: 700px;
+}
+
+.statisticsTable th,
+.statisticsTable td {
+  padding: 16px 20px;
+}
+
+/* Ширина колонок */
+.statisticsTable th:first-child,
+.statisticsTable td:first-child {
+  width: 40%;
+  text-align: left;
+}
+
+.statisticsTable th:nth-child(2),
+.statisticsTable td:nth-child(2) {
+  width: 20%;
+  text-align: left;
+}
+
+.statisticsTable th:nth-child(3),
+.statisticsTable td:nth-child(3) {
+  width: 13%;
+  text-align: center;
+}
+
+.statisticsTable th:nth-child(4),
+.statisticsTable td:nth-child(4) {
+  width: 13%;
+  text-align: center;
+}
+
+.statisticsTable th:nth-child(5),
+.statisticsTable td:nth-child(5) {
+  width: 14%;
+  text-align: center;
 }
 
 .statisticsTable th {
   background: #f1f5f9;
-  padding: 15px 20px;
-  text-align: left;
   font-weight: 600;
   font-size: 16px;
   color: #003466;
@@ -177,14 +284,55 @@
 }
 
 .statisticsTable td {
-  padding: 15px 20px;
   font-size: 15px;
-  color: #333333;
+  color: #334155;
   border-bottom: 1px solid #f1f5f9;
 }
 
 .statisticsTable tbody tr:hover {
   background-color: #f8fafc;
+  transition: background-color 0.2s;
+}
+
+.statisticsTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Бейджи для участников */
+.participants-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.fans-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fce7f3;
+  color: #be185d;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.total-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 /* Кнопки экспорта */
@@ -296,6 +444,11 @@
     width: 100%;
     justify-content: center;
   }
+
+  .statisticsTable th,
+  .statisticsTable td {
+    padding: 12px 15px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -335,4 +488,35 @@
   .chartPlaceholderText {
     font-size: 16px;
   }
+
+  .statisticsTable th,
+  .statisticsTable td {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+
+.showAllBtn {
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--blueColor);
+  background-color: transparent;
+  color: var(--blueColor);
+  font-family: "Kontora", sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.showAllBtn:hover {
+  background-color: var(--blueColor);
+  color: var(--whiteColor);
+  transform: translateY(-1px);
+}
+
+.showAllBtn:active {
+  transform: translateY(0);
 }
