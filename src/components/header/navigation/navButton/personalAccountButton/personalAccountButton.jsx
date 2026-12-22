@@ -2,12 +2,12 @@ import { memo } from "react";
 import "./personalAccountButton.css";
 
 // Иконки для авторизованного пользователя
-import iconAuthorizedInactive from "/src/assets/profileButtoninactive.svg";
+import iconAuthorizedInactive from "/src/assets/profileButtonInactive.svg";
 import iconAuthorizedActive from "/src/assets/profileButtonActive.svg";
 
 // Иконки для неавторизованного пользователя
 import iconNotAuthorizedInactive from "/src/assets/profileLoggedIn.svg";
-import iconNotAuthorizedActive from "/src/assets/profileLoggedinactive.svg";
+import iconNotAuthorizedActive from "/src/assets/profileLoggedInactive.svg";
 
 const PersonalAccountButton = memo(({ isActive, onClick, isUserLoggedIn }) => {
   let icon;

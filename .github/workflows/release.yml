@@ -1,0 +1,72 @@
+name: Build and release
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to production after checks
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: ESLint report (existing findings)
+        continue-on-error: true
+        run: npm run lint
+      - run: npm run build
+        env:
+          VITE_API_URL: /api
+      - id: pack
+        run: |
+          test -s dist/index.html
+          grep -q '/siblions/assets/' dist/index.html
+          test -n "$(find dist/assets -name '*.js' -size +0c -print -quit)"
+          tar -C dist -czf release.tar.gz index.html assets
+          echo "digest=$(sha256sum release.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+        with:
+          name: package
+          path: release.tar.gz
+          retention-days: 2
+
+  publish:
+    needs: verify
+    name: publish-${{ needs.verify.outputs.digest }}
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+    concurrency: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish verified archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          echo "$DIGEST  release.tar.gz" | sha256sum --check
+          tag="deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" release.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "$tag" --notes "Production candidate $GITHUB_SHA"

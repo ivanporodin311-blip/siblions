@@ -1,5 +1,5 @@
 import "./header.css";
-import Navigation from "./navigation/Navigation";
+import Navigation from "./navigation/navigation";
 import logoSibLions from "../../assets/logoSibLions.svg";
 
 export default function Header({ currentPage, onPageChange, isUserLoggedIn }) {

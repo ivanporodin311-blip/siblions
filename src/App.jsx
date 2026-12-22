@@ -9,10 +9,11 @@ import OrdersPage from "./pages/orders/orders";
 import PersonalAccountPage from "./pages/personalAccount/personalAccount";
 import StatisticsPage from "./pages/statistics/statistics";
 import EventDetailsPage from "./pages/events/EventDetailsPage";
+import UsersPage from "./pages/users/users";
 import "./App.css";
 
 const PAGE_KEY = "appCurrentPage";
-const VALID_PAGES = ["events", "orders", "personalAccount", "statistics"];
+const VALID_PAGES = ["events", "orders", "personalAccount", "statistics", "users"];
 
 // Компонент-заглушка для неавторизованных пользователей
 const GuestMessage = () => (
@@ -31,7 +32,12 @@ function AppLayout({ children, isUserLoggedIn, requiresAuth }) {
     if (pathname.includes('/events/') && !pathname.endsWith('/events')) {
       return null; // Это детальная страница, не меняем currentPage
     }
-    const page = pathname.replace(/^\/siblions\//, '').split('/')[0];
+    // pathname внутри BrowserRouter (basename="/siblions"):
+    //   '/users'        → 'users'
+    //   '/' или ''      → ''
+    //   '/personalAccount' → 'personalAccount'
+    const clean = pathname.replace(/^\/siblions\//, '').replace(/^\//, '');
+    const page = clean.split('/')[0];
     return VALID_PAGES.includes(page) ? page : null;
   };
 
@@ -169,6 +175,16 @@ function App() {
           element={
             <AppLayout isUserLoggedIn={authSlice.isAuthenticated} requiresAuth={true}>
               <StatisticsPage />
+            </AppLayout>
+          } 
+        />
+
+        {/* Управление пользователями - ТРЕБУЕТ авторизации */}
+        <Route 
+          path="/users" 
+          element={
+            <AppLayout isUserLoggedIn={authSlice.isAuthenticated} requiresAuth={true}>
+              <UsersPage />
             </AppLayout>
           } 
         />
